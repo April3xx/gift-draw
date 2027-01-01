@@ -9,7 +9,7 @@ let bits;
 
 const T = {
   id: 'dad', name: 'วันพ่อ', font: 'Chonburi', body: '"Chakra Petch"', weight: 400, fonts: 'Chonburi&family=Chakra+Petch:wght@400;600;700',
-  vars: { ground: '#ffcb1f', on: INK, say: INK, ink: INK, card: '#ffffff', line: '#dfe1e3', hi: '#ffeba3', btn: '#b92b1a', btn2: '#d43c28', focus: INK, shade: '#5a3d0088', up: .9, room: '30px' },
+  vars: { ground: '#ffcb1f', on: INK, say: INK, ink: INK, card: '#ffffff', line: '#dfe1e3', hi: '#ffeba3', btn: '#b92b1a', btn2: '#d43c28', focus: INK, shade: '#5a3d0088', up: .9, room: 30 },
   lift: 2.6,
   text: { wait: 'พ่อกำลังมารับ {}…', own: 'รถดับซะงั้น ลองใหม่นะ {}', done: 'ครบทุกคนแล้ว สุขสันต์วันพ่อ', tone: '#fff3c4' }, tick: [420, 210],
   bg: `<svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMin slice" style="width:100%;height:100%"><g fill="none" stroke-width="26"><path d="M-20 262H130C240 262 262 420 420 420" stroke="#ff9d1f"/><path d="M-20 288H124C226 288 250 446 420 446" stroke="#f26a1b"/><path d="M-20 314H118C212 314 238 472 420 472" stroke="#b92b1a"/></g></svg>`,
@@ -75,7 +75,7 @@ const T = {
       S.fx.burst(120, W / 2, cy - tw * .4, -Math.PI * .98, -Math.PI * .02, 500, 1700, 24, 58);
     });
     // Two honks, with the lamps
-    const toot = (x, r, m) => { const e = S.html(`<span style="position:absolute;z-index:3;left:${x * 100}%;top:${cy - tw * .5}px;translate:-50% -50%;font:400 ${Math.min(W * .1, 54)}px/1.4 Chonburi,serif;color:#b92b1a;white-space:nowrap;-webkit-text-stroke:9px #fff;paint-order:stroke fill" aria-hidden="true">ปี๊น!</span>`); S.an(e, [{ opacity: 0, transform: `rotate(${r}deg) scale(.2)` }, { opacity: 1, transform: `rotate(${r}deg) scale(1.2)`, offset: .18 }, { opacity: 1, transform: `rotate(${r}deg) scale(1)`, offset: .75 }, { opacity: 0, transform: `rotate(${r}deg) scale(1.05)` }], { duration: 950, delay: m, easing: 'ease-out' }) };
+    const toot = (x, r, m) => { const e = S.html(`<span style="position:absolute;z-index:3;left:${x * 100}%;top:${cy - tw * .5}px;translate:-50% -50%;font:400 ${Math.min(W * .1, 54 * S.k)}px/1.4 Chonburi,serif;color:#b92b1a;white-space:nowrap;-webkit-text-stroke:9px #fff;paint-order:stroke fill" aria-hidden="true">ปี๊น!</span>`); S.an(e, [{ opacity: 0, transform: `rotate(${r}deg) scale(.2)` }, { opacity: 1, transform: `rotate(${r}deg) scale(1.2)`, offset: .18 }, { opacity: 1, transform: `rotate(${r}deg) scale(1)`, offset: .75 }, { opacity: 0, transform: `rotate(${r}deg) scale(1.05)` }], { duration: 950, delay: m, easing: 'ease-out' }) };
     toot(W > H ? .3 : .17, -14, 1000); toot(W > H ? .7 : .83, 12, 1220); [1020, 1240].forEach(m => S.at(m, () => { st.glare = 2.6; S.at(130, () => st.glare = .9); S.an(tr.firstChild, [{ scale: 1 }, { scale: 1.02 }, { scale: 1 }], { duration: 160 }) }));
     S.at(1500, () => S.fx.rain(5)); if (d.done) [1900, 2700, 3500].forEach((m, i) => S.at(m, () => { S.fx.burst(60, W / 2, cy - tw * .4, -Math.PI * .95, -Math.PI * .05, 600, 1900, 24, 60); st.glare = 2.6; S.at(130, () => st.glare = .9); S.snd('b', (t, k) => { honk(t, k, 0, .1); honk(t, k, .15, .16) }) }));
   }

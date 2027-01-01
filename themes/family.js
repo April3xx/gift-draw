@@ -46,7 +46,7 @@ let loose;
 
 const T = {
   id: 'family', name: 'ครอบครัว', font: 'Mali', body: 'Mali', weight: 700, fonts: 'Mali:wght@400;600;700',
-  vars: { ground: '#f39a2d', on: INK, say: INK, ink: INK, card: '#fffaf0', line: '#eadcc3', hi: '#ffe2a6', btn: '#1c6b45', btn2: '#14543a', focus: INK, shade: '#5a240888', up: .94, room: '34px' },
+  vars: { ground: '#f39a2d', on: INK, say: INK, ink: INK, card: '#fffaf0', line: '#eadcc3', hi: '#ffe2a6', btn: '#1c6b45', btn2: '#14543a', focus: INK, shade: '#5a240888', up: .94, room: 34 },
   lift: 2.2,
   text: { wait: 'กับข้าวมาแล้ว {}', own: 'เหลือแต่ก้างเลย {}', done: 'ครบทุกคนแล้ว กินข้าวกันเถอะ', tone: '#fff6e2' }, tick: [820, 520],
   bg: cloth('fma', ['#f39a2d', '#ef8a1c', '#ffd58a', '#f7ab4a']),

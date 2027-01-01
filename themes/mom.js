@@ -16,7 +16,7 @@ let art;
 
 const T = {
   id: 'mom', name: 'วันแม่', font: 'Charmonman', body: 'Niramit', weight: 700, fonts: 'Charmonman:wght@700&family=Niramit:wght@400;600;700',
-  vars: { ground: '#a6dcf7', on: INK, say: INK, ink: INK, line: '#cfe3f2', hi: '#ddf1fd', btn: '#1d63b0', btn2: '#174f94', focus: '#d92750', shade: '#0f3a6655', up: 1.1, room: '52px' },
+  vars: { ground: '#a6dcf7', on: INK, say: INK, ink: INK, line: '#cfe3f2', hi: '#ddf1fd', btn: '#1d63b0', btn2: '#174f94', focus: '#d92750', shade: '#0f3a6655', up: 1.1, room: 52 },
   text: { wait: 'ร้อยมาลัยให้ {}', own: 'ด้ายขาดพอดี ร้อยใหม่นะ {}', done: 'ครบทุกคนแล้ว สุขสันต์วันแม่', tone: INK }, tick: [1318, 988],
   bg: `<svg width="100%" height="100%"><defs><pattern id="mm" width="190" height="210" patternUnits="userSpaceOnUse">${[[44, 50, 0, .62], [140, 150, 25, .7]].map(([x, y, r, k]) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})" fill="#b7e4fa"><path d="M0 0C-20-16-20-52 0-78 20-52 20-16 0 0Z" transform="rotate(118)"/><path d="M0 0C-20-16-20-52 0-78 20-52 20-16 0 0Z" transform="rotate(232)"/>${many(6, i => `<path d="${P1}" transform="rotate(${i * 60})" stroke="#a6dcf7" stroke-width="3"/>`)}</g>`).join('')}</pattern></defs><rect width="100%" height="100%" fill="url(#mm)"/></svg>`,
   icon: `<rect width="48" height="48" fill="#a6dcf7"/><g transform="translate(24 22) scale(.105)"><circle r="150" fill="none" stroke="#3f9a5f" stroke-width="34"/>${garland(18, 142, 1.9)}</g><g transform="translate(24 38) scale(.2)">${rose()}</g>`,

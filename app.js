@@ -90,8 +90,8 @@ const loadFonts = t => {
 };
 const dress = t => {
   T = t; const r = document.documentElement.style;
-  for (const [k, v] of Object.entries({ ground: '', on: '#fff', say: '#fff', card: '#fff', shade: '#0006', bton: '#fff', up: 1, room: '26px', ...t.vars, display: t.font, body: t.body, dw: t.weight, ds: t.style || 'normal' })) r.setProperty('--' + k, v);
-  $('bg').innerHTML = t.bg || ''; $('tip').innerHTML = t.tip.svg; $('tip').style.cssText = `width:calc(var(--d)*${t.tip.w / 100});height:calc(var(--d)*${t.tip.h / 100});top:${t.tip.top}px`;
+  for (const [k, v] of Object.entries({ ground: '', on: '#fff', say: '#fff', card: '#fff', shade: '#0006', bton: '#fff', up: 1, room: 26, ...t.vars, display: t.font, body: t.body, dw: t.weight, ds: t.style || 'normal' })) r.setProperty('--' + k, v);
+  $('bg').innerHTML = t.bg || ''; $('tip').innerHTML = t.tip.svg; $('tip').style.cssText = `width:calc(var(--d)*${t.tip.w / 100}*var(--tip,1));height:calc(var(--d)*${t.tip.h / 100}*var(--tip,1));top:calc(${t.tip.top}*var(--u))`;
   $('dock').querySelectorAll('button').forEach(b => { const on = b.dataset.t === t.id; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; if (on) $('dock').scrollLeft = b.offsetLeft - $('dock').clientWidth / 2 + b.offsetWidth / 2 });
   $('say').querySelectorAll('canvas').forEach(c => c.remove());
   draw(); ui();
@@ -164,7 +164,7 @@ const spin = async () => {
   wake(); const tk = T.tick || [1250, 700]; if (!q) S.snd('spin', (t, k) => ticks.forEach(m => k.tone('triangle', tk[0], t + m / 1000, .22, .045, tk[1])));
   const turn = q ? null : $('rot').animate([{ transform: `rotate(${from}deg)` }, { transform: `rotate(${to}deg)` }], { duration: D, easing: 'cubic-bezier(.16,.6,.2,1)', fill: 'forwards' });
   await new Promise(res => { const t = setTimeout(res, q ? 1 : cover); if (!q) cutSpin = () => { clearTimeout(t); S.hush('spin'); res() }; ui() }); cutSpin = null;
-  if (win === s.turn) s.phase = 'own'; else { s.draws.push([s.turn, win]); s.phase = 'won' }
+  if (win === s.turn) s.phase = 'own'; else { s.draws.push([s.turn, win]); s.phase = 'won'; dispatchEvent(new Event('gift-opened')) }
   s.rot = to % 360; save();
   const shut = play({ n: s.names.length, who: nm(s.turn), name: nm(win), own: s.phase === 'own', done: !left().length, next: chain && s.phase === 'won' && left().length ? nm(upnext()) : '' });
   await shut; turn?.cancel(); $('rot').style.transform = `rotate(${s.rot}deg)`; busy = false; ui();

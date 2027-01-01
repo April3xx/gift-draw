@@ -114,7 +114,7 @@ const water = (S, paint, paint2) => {
 
 const T = {
   id: 'songkran', name: 'สงกรานต์', font: 'Kanit', body: 'Kanit', weight: 800, style: 'italic', fonts: 'Kanit:ital,wght@0,400;0,600;1,800',
-  vars: { ground: '#1cbbd9', on: NAVY, say: NAVY, ink: NAVY, line: '#c5e6ee', hi: '#d5f6fd', btn: '#d81b66', btn2: '#b51355', focus: '#06304f', shade: '#06304f77', up: .98, room: '54px' },
+  vars: { ground: '#1cbbd9', on: NAVY, say: NAVY, ink: NAVY, line: '#c5e6ee', hi: '#d5f6fd', btn: '#d81b66', btn2: '#b51355', focus: '#06304f', shade: '#06304f77', up: .98, room: 54 },
   lift: 2.8,
   text: { wait: 'ระวังเปียกนะ {}', own: 'น้ำหมดขัน ไปเติมก่อนนะ {}', done: 'ครบทุกคนแล้ว สุขสันต์วันสงกรานต์', tone: '#fff' },
   bg: print('skp', '#2ec6e2', '#17b3d1'), tick: [900, 1500],

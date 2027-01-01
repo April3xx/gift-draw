@@ -13,7 +13,7 @@ let art;
 
 const T = {
   id: 'birthday', name: 'วันเกิด', font: 'Mitr', body: 'Mitr', weight: 600, fonts: 'Mitr:wght@400;600',
-  vars: { ground: '#ff9fc0', on: INK, say: INK, ink: INK, line: '#f6d3df', hi: '#ffe9b0', btn: '#0f7f86', btn2: '#0a666c', focus: INK, shade: '#7a1f3f77', up: .97, room: '40px' },
+  vars: { ground: '#ff9fc0', on: INK, say: INK, ink: INK, line: '#f6d3df', hi: '#ffe9b0', btn: '#0f7f86', btn2: '#0a666c', focus: INK, shade: '#7a1f3f77', up: .97, room: 40 },
   lift: 1.7,
   text: { wait: 'อธิษฐานแล้วเป่าเลย {}', own: 'ลูกโป่งแฟบซะแล้ว {}', done: 'ครบทุกคนแล้ว สุขสันต์วันเกิด', tone: '#ffe3b8' }, tick: [1480, 1100],
   bg: `<svg width="100%" height="100%"><defs><pattern id="bd" width="150" height="150" patternUnits="userSpaceOnUse">${[[20, 26, 30, 0], [70, 12, 110, 1], [118, 40, 60, 2], [44, 70, 150, 3], [96, 84, 20, 0], [136, 108, 100, 1], [18, 118, 70, 2], [68, 132, 10, 4], [108, 138, 140, 3]].map(([x, y, r, c]) => `<path d="M-5 0H5" transform="translate(${x} ${y}) rotate(${r})" stroke="${['#fff', '#ffd24d', '#ffc6da', '#7fd9d3', '#fff'][c]}" stroke-width="6" stroke-linecap="round"/>`).join('')}</pattern></defs><rect width="100%" height="100%" fill="url(#bd)"/></svg>`,

@@ -79,7 +79,7 @@ S.canvas = ({ dpr = 2, z = 0 } = {}) => {
   b.clear = () => g.clearRect(0, 0, S.W, S.H);
   S.root.append(c); boards.push(b); b.fit(); return b;
 };
-const measure = () => { S.W = S.box.clientWidth; S.H = S.box.clientHeight; S.u = Math.min(S.W * .92, S.H * .56) };
+const measure = () => { S.W = S.box.clientWidth; S.H = S.box.clientHeight; S.u = Math.min(S.W * .92, S.H * .56); S.k = Math.max(1, Math.min(S.W / 1600, S.H / 900)) };
 addEventListener('resize', () => { if (S.on) { measure(); boards.forEach(b => b.fit()); S.resized?.() } });
 S.snd = (ch, f) => { if (ac) try { buses[ch] ||= bus(.35, ch === 'a' ? S.lift : 1); f(ac.currentTime + .02, kit(buses[ch])) } catch {} };
 S.hush = ch => { const b = buses[ch]; if (b) { b.gain.setTargetAtTime(0, ac.currentTime, .03); setTimeout(() => b.disconnect(), 300); delete buses[ch] } };
@@ -114,15 +114,15 @@ S.parts = (board, art, { g = 520, soft = art, max = 120, draw } = {}) => {
     if (rain && ps.length < (S.slow() ? max * .4 : max) && Math.random() < dt * rain) ps.push({ x: R(0, S.W), y: -50, vx: R(-30, 30), vy: R(60, 140), z: R(14, 36), r: R(0, TAU), w: R(-2, 2), f: R(0, TAU), fw: R(1, 4), i: soft[Math.random() * soft.length | 0], d: 1.6 });
     ps = ps.filter(p => p.y < S.H + 60 && p.y > -S.H);
     for (const p of ps) {
-      const k = Math.exp(-p.d * dt); p.vx *= k; p.vy = p.vy * k + g * dt; p.f += p.fw * dt; p.r += p.w * dt; p.x += (p.vx + Math.sin(p.f * .6) * 26) * dt; p.y += p.vy * dt;
-      c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.scale(1, .25 + .75 * Math.abs(Math.cos(p.f))); c.drawImage(p.i, -p.z / 2, -p.z / 2, p.z, p.z); c.restore();
+      const k = Math.exp(-p.d * dt); p.vx *= k; p.vy = p.vy * k + g * S.k * dt; p.f += p.fw * dt; p.r += p.w * dt; p.x += (p.vx + Math.sin(p.f * .6) * 26) * dt; p.y += p.vy * dt;
+      c.save(); c.translate(p.x, p.y); c.rotate(p.r); c.scale(1, .25 + .75 * Math.abs(Math.cos(p.f))); const z = p.z * S.k; c.drawImage(p.i, -z / 2, -z / 2, z, z); c.restore();
     }
     draw?.(c, dt);
     if (!ps.length && !rain && !draw) { on = false; return false }
   };
   const go = () => { if (!on) { on = true; S.loop(step) } };
   return {
-    burst: (k, x, y, a0, a1, v0, v1, z0 = 16, z1 = 46) => { const m = Math.min(1.5, Math.max(S.W, S.H) / 800); for (let i = 0; i < k; i++) { const a = R(a0, a1), v = R(v0, v1) * m; ps.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, z: R(z0, z1), r: R(0, TAU), w: R(-7, 7), f: R(0, TAU), fw: R(3, 11), i: art[Math.random() * art.length | 0], d: R(1, 1.9) }) } go() },
+    burst: (k, x, y, a0, a1, v0, v1, z0 = 16, z1 = 46) => { const m = Math.min(1.5 * S.k, Math.max(S.W, S.H) / 800); for (let i = 0; i < k; i++) { const a = R(a0, a1), v = R(v0, v1) * m; ps.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, z: R(z0, z1), r: R(0, TAU), w: R(-7, 7), f: R(0, TAU), fw: R(3, 11), i: art[Math.random() * art.length | 0], d: R(1, 1.9) }) } go() },
     rain: k => { rain = k; if (k) go() }
   };
 };
