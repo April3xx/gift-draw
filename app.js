@@ -2,7 +2,7 @@
 // Each file in themes/ adds one entry to THEMES with its colours, lettering, wheel art and reveal.
 {
 const { S, TAU, esc, calm, width, wake, mute, snd, ease } = FX, $ = i => document.getElementById(i);
-const KEY = 'gift-wheel-1', TKEY = 'gift-wheel-theme', MKEY = 'gift-wheel-mute', FKEY = 'gift-wheel-nospin', NKEY = 'gift-wheel-noself';
+const KEY = 'gift-wheel-1', TKEY = 'gift-wheel-theme', MKEY = 'gift-wheel-mute', FKEY = 'gift-wheel-nospin', NKEY = 'gift-wheel-noself', OKEY = 'gift-wheel-order';
 const get = k => { try { return localStorage.getItem(k) } catch { return null } };
 const put = (k, v) => { try { localStorage.setItem(k, v) } catch {} };
 
@@ -12,17 +12,28 @@ const fresh = n => ({ names: n, draws: [], turn: 0, phase: 'ready', rot: 0 });
 let s = fresh(['คนที่ 1', 'คนที่ 2', 'คนที่ 3', 'คนที่ 4', 'คนที่ 5', 'คนที่ 6']), busy = false, arm = 0, T = THEMES[0];
 // nospin: go straight to the reveal; cutSpin: ends the spin that is running now
 // noself: the spinner's own name is taken off the wheel; when it is off, landing on it means going again
-let noself = get(NKEY) !== '0', nospin = get(FKEY) === '1', cutSpin = null; const verb = () => nospin ? 'สุ่ม' : 'หมุน';
+// chain: whoever owns the gift just drawn goes next, in place of the next name on the list
+let chain = get(OKEY) === 'chain', noself = get(NKEY) !== '0', nospin = get(FKEY) === '1', cutSpin = null; const verb = () => nospin ? 'สุ่ม' : 'หมุน';
 const ok = d => d && Array.isArray(d.names) && d.names.length > 1 && Array.isArray(d.draws) && d.phase;
 const rnd = n => { const a = new Uint32Array(1), m = 2 ** 32 - 2 ** 32 % n; do crypto.getRandomValues(a); while (a[0] >= m); return a[0] % n };
 const left = () => s.names.map((_, i) => i).filter(i => !s.draws.some(d => d[0] === i));
 const pool = () => s.names.map((_, i) => i).filter(i => !s.draws.some(d => d[1] === i));
-// What is on the wheel: gifts still to go, plus the one just won, less the spinner's own under the rule
-const shown = () => { const won = s.phase === 'won', d = s.draws.at(-1), g = won ? [...pool(), d[1]].sort((a, b) => a - b) : pool(), hide = won ? s.hid : noself, me = won ? d[0] : s.turn; return hide ? g.filter(i => i !== me) : g };
+// Who got whose links people into runs: follow one forward to the person who has yet to draw, or back to the gift nobody has drawn.
+// -1 when the run is already a closed circle.
+const run = (i, from, to) => { for (let k = s.names.length; k--;) { const d = s.draws.find(d => d[from] === i); if (!d) return i; i = d[to] } return -1 };
+const ahead = i => run(i, 0, 1), behind = i => run(i, 1, 0);
+// Who goes after the draw just made
+const upnext = () => { const l = left(), c = chain ? ahead(s.draws.at(-1)[1]) : -1; return c >= 0 ? c : l.find(i => i > s.turn) ?? l[0] };
+// Kept off the wheel this turn: the spinner's own gift under the rule, and in a chain the gift that would close the circle before everyone has drawn
+const kept = () => { const b = chain && pool().length > 1 ? behind(s.turn) : -1; return [...(noself ? [s.turn] : []), ...(b >= 0 && b !== s.turn ? [b] : [])] };
+// What is on the wheel: gifts still to go, plus the one just won, less those kept off it
+const shown = () => { const won = s.phase === 'won', d = s.draws.at(-1), g = won ? [...pool(), d[1]].sort((a, b) => a - b) : pool(), off = !won ? kept() : Array.isArray(s.hid) ? s.hid : s.hid ? [d[0]] : []; return g.filter(i => !off.includes(i)) };
 // Pick a uniformly random full assignment with nobody getting their own, then use this person's part of it.
 const pick = () => {
   const g = pool(), who = left();
   if (!noself && g.length > 1 && g.includes(s.turn) && !rnd(g.length)) return s.turn;
+  // In a chain anything left on the wheel leads on to somebody, so each is equally likely
+  if (chain) { const off = kept(), w = g.filter(i => i !== s.turn && !off.includes(i)); return w[rnd(w.length)] }
   for (;;) { const p = [...g]; for (let i = p.length - 1; i > 0; i--) { const j = rnd(i + 1); [p[i], p[j]] = [p[j], p[i]] } if (who.every((w, i) => w !== p[i])) return p[who.indexOf(s.turn)] }
 };
 const nm = i => s.names[i];
@@ -49,18 +60,22 @@ const ui = () => {
   const l = left(), got = s.draws.at(-1); let a, b, c;
   if (busy) [a, b, c] = [nm(s.turn) + ' กำลังลุ้น', cutSpin ? 'กดกลางวงล้อเพื่อข้าม' : '', cutSpin ? 'ข้าม' : '…'];
   else if (s.phase === 'own') [a, b, c] = ['ได้ของตัวเอง!', `${nm(s.turn)} ต้อง${verb()}ใหม่`, verb() + 'ใหม่'];
-  else if (s.phase === 'won') [a, b, c] = [`${nm(got[0])} ได้ของ${nm(got[1])}`, l.length ? 'ส่งมือถือให้คนต่อไปได้เลย' : T.text.done, 'คนต่อไป'];
+  else if (s.phase === 'won') [a, b, c] = [`${nm(got[0])} ได้ของ${nm(got[1])}`, l.length ? chain ? `ส่งมือถือให้${nm(upnext())}จับต่อได้เลย` : 'ส่งมือถือให้คนต่อไปได้เลย' : T.text.done, 'คนต่อไป'];
   else [a, b, c] = ['ตาของ' + nm(s.turn), 'กดกลางวงล้อเพื่อ' + verb(), verb()];
   if (!l.length && !busy) c = 'ครบแล้ว';
   const opening = !s.draws.length && s.phase === 'ready'; $('first').hidden = !opening; $('sub').hidden = opening;
   if (opening) { $('pickfirst').innerHTML = s.names.map((n, i) => `<option value="${i}" ${i === s.turn ? 'selected' : ''}>${esc(n)}</option>`).join(''); $('pickfirst').disabled = $('rollfirst').disabled = busy }
   if ($('say').dataset.t !== a) { $('say').dataset.t = a; $('say').textContent = a } $('sub').textContent = b; $('go').textContent = c; $('go').disabled = busy ? !cutSpin : !l.length;
   const long = s.names.length > 12, find = long ? $('find').value.trim().toLowerCase() : ''; $('find').hidden = !long; $('list').className = long ? 'long' : ''; $('count').textContent = `จับแล้ว ${s.draws.length} จาก ${s.names.length} คน`;
-  $('list').innerHTML = s.names.map((n, i) => {
-    const d = s.draws.find(d => d[0] === i), now = i === s.turn && !d; if (find && !(n + '\n' + (d ? nm(d[1]) : '')).toLowerCase().includes(find)) return '';
-    return `<li class="${now ? 'now' : ''}"><span class="n">${esc(n)}</span>${d ? `<span>ได้ของ <b>${esc(nm(d[1]))}</b></span>` : now ? `<span>กำลังจะ${verb()}</span>` : `<button data-i="${i}" ${busy ? 'disabled' : ''} aria-label="ให้ ${esc(n)} ${verb()}ก่อน">ให้${verb()}ก่อน</button>`}</li>`;
+  // A chain reads top to bottom in the order it happened, with the next person right after it
+  const going = chain && s.draws.length, due = l.length ? s.phase === 'won' ? upnext() : s.turn : -1, drawn = s.draws.map(d => d[0]);
+  const rows = going ? [...drawn, ...(due >= 0 ? [due] : []), ...l.filter(i => i !== due)] : s.names.map((_, i) => i);
+  $('list').innerHTML = rows.map(i => {
+    const n = nm(i), d = s.draws.find(d => d[0] === i), now = !d && i === due && (going || s.phase !== 'won'); if (find && !(n + '\n' + (d ? nm(d[1]) : '')).toLowerCase().includes(find)) return '';
+    return `<li class="${now ? 'now' : ''}"><span class="n">${esc(n)}</span>${d ? `<span>ได้ของ <b>${esc(nm(d[1]))}</b></span>` : now ? `<span>${s.phase === 'won' ? 'คนต่อไป' : 'กำลังจะ' + verb()}</span>` : going ? '<span>ยังไม่ถึงตา</span>' : `<button data-i="${i}" ${busy ? 'disabled' : ''} aria-label="ให้ ${esc(n)} ${verb()}ก่อน">ให้${verb()}ก่อน</button>`}</li>`;
   }).join('') || '<li>ไม่มีชื่อนี้ในรายชื่อ</li>';
   $('undo').disabled = $('copy').disabled = busy || !s.draws.length; $('reset').disabled = busy || !s.draws.length; $('edit').disabled = $('save').disabled = $('try').disabled = busy;
+  const last = chain && l.length > 1 ? behind(due) : -1; $('why').innerHTML = (!chain ? [] : last >= 0 ? [`ของ${nm(last)}เก็บไว้เป็นชิ้นสุดท้าย`, 'จะได้จับต่อกันครบทุกคน'] : l.length ? [`เหลือ${nm(due)}คนสุดท้าย`, 'จับแล้วครบวงพอดี'] : ['จับต่อกันครบวงแล้ว']).map(t => `<span>${esc(t)}</span>`).join(' ');
   $('note').textContent = (noself ? 'ชื่อของคนที่กำลังจับจะไม่อยู่บนวงล้อ' : `จับได้ของตัวเองให้${verb()}ใหม่`) + ' และวงล้อจะเลี่ยงผลที่ทำให้คนสุดท้ายเหลือแต่ของตัวเอง';
   $('reset').textContent = arm ? 'กดอีกครั้งเพื่อล้างผล' : 'เริ่มใหม่';
   T.headline?.($('say'));
@@ -105,7 +120,7 @@ const label = d => {
   $('hint').hidden = true;
   $('who').textContent = d.own ? 'ได้ของตัวเอง!' : d.who + ' ได้ของขวัญของ'; $('tail').textContent = d.done ? T.text.done : d.own ? T.text.own.replace('{}', d.name) : '';
   $('said').textContent = d.own ? `${d.who} ได้ของตัวเอง ต้อง${verb()}ใหม่` : `${d.who} ได้ของขวัญของ ${d.name}`;
-  $('next').textContent = d.demo ? 'ปิดตัวอย่าง' : d.own ? verb() + 'ใหม่' : d.done ? 'ดูผลทั้งหมด' : 'คนต่อไป'; $('next').hidden = false; $('next').focus({ preventScroll: true });
+  $('next').textContent = d.demo ? 'ปิดตัวอย่าง' : d.own ? verb() + 'ใหม่' : d.done ? 'ดูผลทั้งหมด' : d.next ? d.next + ' จับต่อ' : 'คนต่อไป'; $('next').hidden = false; $('next').focus({ preventScroll: true });
   $('more').hidden = !d.demo; if (d.demo) $('more').textContent = ['', 'ดูแบบปกติ', 'ดูแบบได้ของตัวเอง', 'ดูแบบคนสุดท้าย'][other(d.demo)];
 };
 const still = d => {
@@ -140,7 +155,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && stage) stage === 1 
 
 // ---------- spinning
 const spin = async () => {
-  const win = pick(), g = shown(), st = 360 / g.length; busy = true; s.hid = noself; disarm(); draw();
+  const win = pick(), g = shown(), st = 360 / g.length; busy = true; s.hid = kept(); disarm(); draw();
   const aim = -(g.indexOf(win) * st) + (g.length > 1 ? (rnd(1001) / 1000 - .5) * st * .7 : 0), from = s.rot % 360, to = from + 2160 + ((aim - from) % 360 + 360) % 360;
   const q = calm() || nospin, D = 5200, easeAt = x => { let lo = 0, hi = 1, m; const B = (u, a, b) => 3 * u * (1 - u) ** 2 * a + 3 * u * u * (1 - u) * b + u ** 3; for (let i = 0; i < 22; i++) { m = (lo + hi) / 2; B(m, .16, .2) < x ? lo = m : hi = m } return B(m, .6, 1) };
   // The scene covers the wheel while it is still more than a slice away from its answer, so the wheel never spoils it.
@@ -151,10 +166,10 @@ const spin = async () => {
   await new Promise(res => { const t = setTimeout(res, q ? 1 : cover); if (!q) cutSpin = () => { clearTimeout(t); S.hush('spin'); res() }; ui() }); cutSpin = null;
   if (win === s.turn) s.phase = 'own'; else { s.draws.push([s.turn, win]); s.phase = 'won' }
   s.rot = to % 360; save();
-  const shut = play({ n: s.names.length, who: nm(s.turn), name: nm(win), own: s.phase === 'own', done: !left().length });
+  const shut = play({ n: s.names.length, who: nm(s.turn), name: nm(win), own: s.phase === 'own', done: !left().length, next: chain && s.phase === 'won' && left().length ? nm(upnext()) : '' });
   await shut; turn?.cancel(); $('rot').style.transform = `rotate(${s.rot}deg)`; busy = false; ui();
 };
-$('go').onclick = () => { if (busy) return cutSpin?.(); if (s.phase === 'won') { const l = left(); if (!l.length) return; s.turn = l.find(i => i > s.turn) ?? l[0]; s.phase = 'ready'; s.rot = 0; all() } else spin() };
+$('go').onclick = () => { if (busy) return cutSpin?.(); if (s.phase === 'won') { const l = left(); if (!l.length) return; s.turn = upnext(); s.phase = 'ready'; s.rot = 0; all() } else spin() };
 $('list').onclick = e => { const b = e.target.closest('button'); if (!b || busy) return; s.turn = +b.dataset.i; s.phase = 'ready'; s.rot = 0; all() };
 $('undo').onclick = () => { disarm(); s.turn = s.draws.pop()[0]; s.phase = 'ready'; s.rot = 0; all() };
 $('reset').onclick = () => { if (!arm) { arm = setTimeout(() => { arm = 0; ui() }, 3500); ui(); return } disarm(); s = fresh(s.names); all() };
@@ -169,7 +184,7 @@ $('rollfirst').onclick = async () => {
 };
 $('find').oninput = ui;
 $('copy').onclick = async () => {
-  const t = [...s.draws].sort((a, b) => a[0] - b[0]).map(d => `${nm(d[0])} ได้ของขวัญของ ${nm(d[1])}`).join('\n'); let done = true;
+  const t = (chain ? s.draws : [...s.draws].sort((a, b) => a[0] - b[0])).map(d => `${nm(d[0])} ได้ของขวัญของ ${nm(d[1])}`).join('\n'); let done = true;
   try { await navigator.clipboard.writeText(t) } catch { done = false }
   $('copy').textContent = done ? 'คัดลอกแล้ว' : 'คัดลอกไม่ได้'; setTimeout(() => $('copy').textContent = 'คัดลอกผล', 1800);
 };
@@ -183,6 +198,7 @@ $('form').onsubmit = e => {
   const bad = n.length < 2 || n.length > 60 ? `ใส่ชื่อได้ 2 ถึง 60 คน ตอนนี้มี ${n.length}` : twice.length ? `ชื่อซ้ำกัน: ${twice.slice(0, 4).join(', ')} เติมให้ต่างกันก่อน` : '';
   $('err').textContent = bad; if (bad) return; s = fresh(n); $('find').value = ''; $('form').hidden = true; $('edit').setAttribute('aria-expanded', 'false'); all();
 };
+document.querySelectorAll('[name=order]').forEach(r => { r.checked = (r.value === 'chain') === chain; r.onchange = () => { chain = r.value === 'chain'; put(OKEY, r.value); if (!busy) { if (s.phase !== 'won') s.rot = 0; all() } } });
 $('noself').checked = noself; $('noself').onchange = e => { noself = e.target.checked; put(NKEY, noself ? '1' : '0'); if (!busy) { if (s.phase !== 'won') s.rot = 0; all() } };
 $('nospin').checked = nospin; $('nospin').onchange = e => { nospin = e.target.checked; put(FKEY, nospin ? '1' : '0'); if (!busy) ui() };
 let off = get(MKEY) === '1'; const hushed = () => { $('mute').setAttribute('aria-pressed', off); mute(off) };
